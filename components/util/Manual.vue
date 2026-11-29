@@ -4,12 +4,15 @@ import 'viewerjs/dist/viewer.min.css'
 import LabeledInput from './LabeledInput.vue'
 import ProcessWorker from '~/utils/image/process.worker?worker'
 import { createContext, setImageData } from '~/utils/image/canvas'
+import { packRulesFor } from '~/utils/image/process'
+import type { PackContext } from '~/utils/pack/coreShaders'
 
 const props = defineProps<{
   image: Image
   scaleFactor: number
   algorithm: ScaleAlgorithm
   downscale: DownscaleMode
+  pack?: PackContext | null
   next: (image: Image) => void
   prev: () => void
   progress: number
@@ -85,7 +88,7 @@ async function draw() {
     setImageData(processCtx, data)
     processedImage.value = { name: props.image.name, data }
   }
-  worker.value.postMessage([toRaw(props.image.data), props.scaleFactor, toRaw(settings.value), props.algorithm, props.downscale])
+  worker.value.postMessage([toRaw(props.image.data), props.scaleFactor, toRaw(settings.value), props.algorithm, props.downscale, packRulesFor(props.image.name, toRaw(props.pack))])
 }
 onMounted(draw)
 onUpdated(draw)

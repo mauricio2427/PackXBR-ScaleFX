@@ -51,3 +51,13 @@ Pick it in the **Algorithm** dropdown on the options step.
 - At 3x, 9x and 4x/6x *Sharp*, it never invents colours: every output pixel is a pixel from the source texture, so no blurry or semi-transparent edges.
 - `utils/image/scalefx.ts` is a CPU port of the 5 shader passes. Unlike the shader, the colour metric also considers alpha by default (`alphaAware`), so transparent areas are treated as their own "colour".
 - The port was checked against the original GLSL running in WebGL2: the logic matches exactly, and the only differences (<0.02% of pixels) come from float rounding in near-tie cases, the same kind of difference you get between two GPUs.
+
+## Core shader fix
+
+Some resource packs (e.g. [Shrimp's Immersive Interfaces](https://modrinth.com/resourcepack/shrimps-immersive-interfaces)) use core shaders that read data hidden in GUI texture pixels. Plain upscaling breaks them (interfaces show up at the wrong size). With **Core shader fix** on (default), PackXBR detects shaders under `assets/*/shaders/` and:
+
+1. **Marker pixels**: finds the alpha values the shaders compare against (`color.a == 254`, ...) and copies every pixel with one of those alphas unchanged over its whole NxN block, so the corner texel the shader samples still holds the original data. Blended pixels that would accidentally look like a marker are pushed away from those values.
+2. **`x / textureSize(...)`**: these measure in texels of the original texture, so they are rewritten to divide by `textureSize / scale` (`PACKXBR_TEXSIZE`, `PACKXBR_SCALE`).
+3. **Font glyphs**: bitmap font characters can't be larger than 256x256, so glyph textures that would exceed it keep their original size, and text shaders use a scale of 1.
+
+A `PackXBR-report.txt` next to `pack.mcmeta` lists what was changed. Code: `utils/pack/coreShaders.ts`.

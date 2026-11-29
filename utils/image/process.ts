@@ -3,6 +3,20 @@ import { containsTranslucent, crop, cullTranslucent, relayer } from './miscProce
 import { tile } from './tile'
 import { xbrz } from './xbrz'
 import { scalefx } from './scalefx'
+import { type GlyphGrid, type PackContext, assetKey, glyphTooBig, restoreMarkers } from '~/utils/pack/coreShaders'
+
+/** per-image data from the core shader analysis (see utils/pack/coreShaders.ts) */
+export interface ImagePackRules {
+  markerAlphas: number[]
+  glyph?: GlyphGrid
+}
+
+export function packRulesFor(name: string, pack?: PackContext | null): ImagePackRules | undefined {
+  if (!pack)
+    return undefined
+  const key = assetKey(name)
+  return { markerAlphas: pack.markerAlphas, glyph: key ? pack.glyphs[key] : undefined }
+}
 
 function getSettings(fileName: string): ProcessSettings {
   const settings: ProcessSettings = {
@@ -25,14 +39,14 @@ function getSettings(fileName: string): ProcessSettings {
   return settings
 }
 
-export function processAuto(image: Image, scaleFactor: number, algorithm: ScaleAlgorithm = 'xbrz', downscale: DownscaleMode = 'smooth', settings?: ProcessSettings) {
+export function processAuto(image: Image, scaleFactor: number, algorithm: ScaleAlgorithm = 'xbrz', downscale: DownscaleMode = 'smooth', pack?: PackContext | null, settings?: ProcessSettings) {
   if (image.name === 'pack.png')
     return packPng(image.data)
 
   if (settings === undefined)
     settings = getSettings(image.name)
 
-  return process(image.data, scaleFactor, settings, algorithm, downscale)
+  return process(image.data, scaleFactor, settings, algorithm, downscale, packRulesFor(image.name, pack))
 }
 
 // how many source pixels around a pixel each algorithm looks at
@@ -42,9 +56,13 @@ const PADDING: Record<ScaleAlgorithm, (scaleFactor: number) => number> = {
   scalefx: () => 8,
 }
 
-export async function process(imageData: ImageData, scaleFactor: number, settings: ProcessSettings, algorithm: ScaleAlgorithm = 'xbrz', downscale: DownscaleMode = 'smooth') {
+export async function process(imageData: ImageData, scaleFactor: number, settings: ProcessSettings, algorithm: ScaleAlgorithm = 'xbrz', downscale: DownscaleMode = 'smooth', rules?: ImagePackRules) {
   scaleFactor = Number(scaleFactor)
   if (settings.skip)
+    return imageData
+
+  // bitmap font glyphs can't exceed 256x256: keep them at their original size
+  if (glyphTooBig(rules?.glyph, imageData.width, imageData.height, scaleFactor))
     return imageData
 
   if (imageData.width > 2048 || imageData.height > 2048)
@@ -66,6 +84,10 @@ export async function process(imageData: ImageData, scaleFactor: number, setting
 
   if (settings.relayer)
     relayer(processImageData, imageData, scaleFactor)
+
+  // keep core shader data pixels intact
+  if (rules?.markerAlphas.length)
+    restoreMarkers(processImageData, imageData, scaleFactor, rules.markerAlphas)
 
   return processImageData
 }

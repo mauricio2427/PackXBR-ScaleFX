@@ -5,6 +5,7 @@ const files = ref([])
 const options = ref({
   scale: 4,
   algorithm: 'xbrz',
+  coreShaderFix: true, // fix packs whose core shaders read GUI texture pixels
   downscale: 'smooth', // ScaleFX 4x/6x/8x: 'smooth' | 'sharp'
   auto: true,
   threads: 1, // updated to navigator.hardwareConcurrency - 2 inside StepOptions

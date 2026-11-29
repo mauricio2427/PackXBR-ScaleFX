@@ -74,6 +74,14 @@ onMounted(() => updateValue('threads', Math.max(navigator.hardwareConcurrency - 
         @change="(e) => updateValue('threads', Number(e.target.value))"
       />
     </div>
+    <div class="row gap1" title="For packs like Immersive Interfaces: keeps the data pixels their core shaders read, adjusts the shaders and keeps font glyphs within 256x256">
+      <label for="coreShaderFix">Core shader fix</label>
+      <input
+        id="coreShaderFix"
+        type="checkbox" :checked="$props.options.coreShaderFix"
+        @change="(e) => updateValue('coreShaderFix', e.target.checked)"
+      >
+    </div>
     <div class="row gap1">
       <label for="optimize">Optimize</label>
       <input
