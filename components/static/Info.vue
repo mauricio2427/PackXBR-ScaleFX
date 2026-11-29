@@ -6,7 +6,9 @@
       <span>
         A utility for upscaling pixel-art images using the
         <a href="https://sourceforge.net/projects/xbrz/">xBRZ</a>
-        algorithm
+        or
+        <a href="https://github.com/libretro/glsl-shaders/tree/master/scalefx">ScaleFX</a>
+        (by Sp00kyFox) algorithms
       </span>
       <span>
         Designed for development of Minecraft resource packs in the

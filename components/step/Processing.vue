@@ -61,7 +61,7 @@ async function processImages() {
   // (if auto) process all images
   if (props.options.auto) {
     console.time('Process')
-    processedImages.value = (await bulkOperation(toRaw(images.value), ProcessWorker, props.options.threads, iterProgress, props.options.scale)) as Image[]
+    processedImages.value = (await bulkOperation(toRaw(images.value), ProcessWorker, props.options.threads, iterProgress, props.options.scale, props.options.algorithm)) as Image[]
     console.timeEnd('Process')
 
     // move to next step
@@ -114,7 +114,7 @@ async function optimizeImages() {
 
 async function saveResult() {
   const files = [...nonImages.value, ...optimizedImages.value]
-  const outputName = `${props.options.outputName}-${props.options.scale}xBR`
+  const outputName = `${props.options.outputName}-${props.options.scale}x${props.options.algorithm === 'scalefx' ? 'SFX' : 'BR'}`
 
   if (files.length > 1) {
     // update display
@@ -157,6 +157,7 @@ onMounted(loadFiles)
     v-if="!props.options.auto && stage === 'Processing Images'"
     :image="images[progress]"
     :scale-factor="options.scale"
+    :algorithm="options.algorithm"
     :prev="manualPrev"
     :next="manualNext"
     :progress="progress"

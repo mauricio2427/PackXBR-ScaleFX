@@ -2,6 +2,7 @@ import { createOffscreenContext } from './canvas'
 import { containsTranslucent, crop, cullTranslucent, relayer } from './miscProcess'
 import { tile } from './tile'
 import { xbrz } from './xbrz'
+import { scalefx } from './scalefx'
 
 function getSettings(fileName: string): ProcessSettings {
   const settings: ProcessSettings = {
@@ -24,17 +25,25 @@ function getSettings(fileName: string): ProcessSettings {
   return settings
 }
 
-export function processAuto(image: Image, scaleFactor: number, settings?: ProcessSettings) {
+export function processAuto(image: Image, scaleFactor: number, algorithm: ScaleAlgorithm = 'xbrz', settings?: ProcessSettings) {
   if (image.name === 'pack.png')
     return packPng(image.data)
 
   if (settings === undefined)
     settings = getSettings(image.name)
 
-  return process(image.data, scaleFactor, settings)
+  return process(image.data, scaleFactor, settings, algorithm)
 }
 
-export async function process(imageData: ImageData, scaleFactor: number, settings: ProcessSettings) {
+// how many source pixels around a pixel each algorithm looks at
+// (ScaleFX: 1 + 1 + 1 + 3 for passes 0-3, then up to 2 more in pass 4)
+const PADDING: Record<ScaleAlgorithm, (scaleFactor: number) => number> = {
+  xbrz: scaleFactor => scaleFactor,
+  scalefx: () => 8,
+}
+
+export async function process(imageData: ImageData, scaleFactor: number, settings: ProcessSettings, algorithm: ScaleAlgorithm = 'xbrz') {
+  scaleFactor = Number(scaleFactor)
   if (settings.skip)
     return imageData
 
@@ -42,11 +51,13 @@ export async function process(imageData: ImageData, scaleFactor: number, setting
     throw new Error('image too big')
 
   const shouldCull: boolean = settings.cullTranslucent ? !containsTranslucent(imageData) : false
-  const tileDistance: number = Math.min(scaleFactor, imageData.width, imageData.height)
+  const tileDistance: number = Math.min(PADDING[algorithm](scaleFactor), imageData.width, imageData.height)
 
   let processImageData: ImageData = tile(imageData, settings.tile, tileDistance)
 
-  processImageData = await xbrz(processImageData, scaleFactor)
+  processImageData = algorithm === 'scalefx'
+    ? scalefx(processImageData, scaleFactor)
+    : await xbrz(processImageData, scaleFactor)
 
   processImageData = crop(processImageData, tileDistance * scaleFactor)
 

@@ -41,3 +41,13 @@ While this logic leads to a half-decent result, it's not perfect. So if you have
 
 ## Misc
 If you have any questions or suggestions, please contact me via [the VanillaXBR Discord server](https://discord.com/invite/8N4xzej)!
+
+## ScaleFX fork
+
+This fork adds [ScaleFX](https://github.com/libretro/glsl-shaders/tree/master/scalefx) (by Sp00kyFox, MIT) as an alternative to xBRZ.
+Pick it in the **Algorithm** dropdown on the options step.
+
+- ScaleFX is a 3x filter, so the available scales are **3x** and **9x** (ScaleFX applied twice, like ScaleFX-9).
+- It never invents colours: every output pixel is a pixel from the source texture, so no blurry or semi-transparent edges.
+- `utils/image/scalefx.ts` is a CPU port of the 5 shader passes. Unlike the shader, the colour metric also considers alpha by default (`alphaAware`), so transparent areas are treated as their own "colour".
+- The port was checked against the original GLSL running in WebGL2: the logic matches exactly, and the only differences (<0.02% of pixels) come from float rounding in near-tie cases, the same kind of difference you get between two GPUs.

@@ -8,6 +8,7 @@ import { createContext, setImageData } from '~/utils/image/canvas'
 const props = defineProps<{
   image: Image
   scaleFactor: number
+  algorithm: ScaleAlgorithm
   next: (image: Image) => void
   prev: () => void
   progress: number
@@ -83,7 +84,7 @@ async function draw() {
     setImageData(processCtx, data)
     processedImage.value = { name: props.image.name, data }
   }
-  worker.value.postMessage([toRaw(props.image.data), props.scaleFactor, toRaw(settings.value)])
+  worker.value.postMessage([toRaw(props.image.data), props.scaleFactor, toRaw(settings.value), props.algorithm])
 }
 onMounted(draw)
 onUpdated(draw)

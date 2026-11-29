@@ -25,7 +25,7 @@
     .packLogo:before {
       content: attr(title);
       position: absolute;
-      -webkit-text-stroke: 0.11em rgb(42, 0, 0); 
+      -webkit-text-stroke: 0.11em rgb(42, 0, 0);
       left: 0;
       z-index: -1;
     }

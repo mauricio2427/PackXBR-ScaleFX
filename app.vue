@@ -4,6 +4,7 @@ const files = ref([])
 
 const options = ref({
   scale: 4,
+  algorithm: 'xbrz',
   auto: true,
   threads: 1, // updated to navigator.hardwareConcurrency - 2 inside StepOptions
   optimize: false,

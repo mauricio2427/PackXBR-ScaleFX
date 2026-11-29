@@ -6,6 +6,18 @@ function updateValue(key, value) {
   emit('update:options', { ...props.options, [key]: value })
 }
 
+const SCALES = {
+  xbrz: [2, 3, 4, 5, 6],
+  scalefx: [3, 9], // ScaleFX is a 3x filter; 9x = applied twice
+}
+const scales = computed(() => SCALES[props.options.algorithm] ?? SCALES.xbrz)
+
+function updateAlgorithm(algorithm) {
+  const allowed = SCALES[algorithm]
+  const scale = allowed.includes(Number(props.options.scale)) ? Number(props.options.scale) : (algorithm === 'scalefx' ? 3 : 4)
+  emit('update:options', { ...props.options, algorithm, scale })
+}
+
 const maxThreads = ref(navigator.hardwareConcurrency)
 onMounted(() => updateValue('threads', Math.max(navigator.hardwareConcurrency - 2, 1)))
 </script>
@@ -15,9 +27,20 @@ onMounted(() => updateValue('threads', Math.max(navigator.hardwareConcurrency - 
   <div class="col gap2">
     <div class="row gap2">
       <div class="col spaceEvenly">
+        <label for="algorithm">Algorithm</label>
+        <select id="algorithm" :value="$props.options.algorithm" @change="(e) => updateAlgorithm(e.target.value)">
+          <option value="xbrz">
+            xBRZ
+          </option>
+          <option value="scalefx">
+            ScaleFX
+          </option>
+        </select>
+      </div>
+      <div class="col spaceEvenly">
         <label for="scaleFactor">Scale Factor</label>
-        <select id="scaleFactor" :value="$props.options.scale" @change="(e) => updateValue('scale', e.target.value)">
-          <option v-for="value in [2, 3, 4, 5, 6]" :key="value" :value="value">
+        <select id="scaleFactor" :value="$props.options.scale" @change="(e) => updateValue('scale', Number(e.target.value))">
+          <option v-for="value in scales" :key="value" :value="value">
             {{ value }}x
           </option>
         </select>
