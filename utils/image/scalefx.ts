@@ -33,7 +33,7 @@
     hidden colour count as "equal". With `alphaAware`, colours are compared
     premultiplied and the alpha difference is part of the distance.
   - ScaleFX only scales by 3. A scale of 9 runs it twice (like ScaleFX-9).
-    4x and 6x are made by reducing the 9x result (see resample.ts):
+    4x, 6x and 8x are made by reducing the 9x result (see resample.ts):
     'sharp' keeps the original palette, 'smooth' anti-aliases the edges.
 */
 
@@ -52,7 +52,7 @@ export interface ScaleFXOptions {
   downscale?: DownscaleMode
 }
 
-export const SCALEFX_FACTORS = [3, 4, 6, 9] as const
+export const SCALEFX_FACTORS = [3, 4, 6, 8, 9] as const
 
 // --- pass 0: colour metric -------------------------------------------------
 
@@ -376,7 +376,7 @@ export function scalefx(imageData: ImageData, scaleFactor: number, options: Scal
     width *= 3
     height *= 3
   }
-  if (scaleFactor === 4 || scaleFactor === 6) {
+  if (scaleFactor === 4 || scaleFactor === 6 || scaleFactor === 8) {
     const outW = srcWidth * scaleFactor
     const outH = srcHeight * scaleFactor
     data = downscale(data, width, height, outW, outH, options.downscale ?? 'smooth')

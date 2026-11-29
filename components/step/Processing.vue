@@ -114,7 +114,7 @@ async function optimizeImages() {
 
 async function saveResult() {
   const files = [...nonImages.value, ...optimizedImages.value]
-  const outputName = `${props.options.outputName}-${props.options.scale}x${props.options.algorithm === 'scalefx' ? 'SFX' : 'BR'}${props.options.algorithm === 'scalefx' && [4, 6].includes(Number(props.options.scale)) ? `-${props.options.downscale}` : ''}`
+  const outputName = `${props.options.outputName}-${props.options.scale}x${props.options.algorithm === 'scalefx' ? 'SFX' : 'BR'}${props.options.algorithm === 'scalefx' && [4, 6, 8].includes(Number(props.options.scale)) ? `-${props.options.downscale}` : ''}`
 
   if (files.length > 1) {
     // update display

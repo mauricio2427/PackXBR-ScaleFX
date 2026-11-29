@@ -5,7 +5,7 @@ const files = ref([])
 const options = ref({
   scale: 4,
   algorithm: 'xbrz',
-  downscale: 'smooth', // ScaleFX 4x/6x: 'smooth' | 'sharp'
+  downscale: 'smooth', // ScaleFX 4x/6x/8x: 'smooth' | 'sharp'
   auto: true,
   threads: 1, // updated to navigator.hardwareConcurrency - 2 inside StepOptions
   optimize: false,
