@@ -9,6 +9,7 @@ const props = defineProps<{
   image: Image
   scaleFactor: number
   algorithm: ScaleAlgorithm
+  downscale: DownscaleMode
   next: (image: Image) => void
   prev: () => void
   progress: number
@@ -84,7 +85,7 @@ async function draw() {
     setImageData(processCtx, data)
     processedImage.value = { name: props.image.name, data }
   }
-  worker.value.postMessage([toRaw(props.image.data), props.scaleFactor, toRaw(settings.value), props.algorithm])
+  worker.value.postMessage([toRaw(props.image.data), props.scaleFactor, toRaw(settings.value), props.algorithm, props.downscale])
 }
 onMounted(draw)
 onUpdated(draw)

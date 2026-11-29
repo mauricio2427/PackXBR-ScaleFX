@@ -1,6 +1,7 @@
 type ImageMatrix = Array<Array<Uint8ClampedArray>>
 
 type ScaleAlgorithm = 'xbrz' | 'scalefx'
+type DownscaleMode = 'sharp' | 'smooth'
 
 type TileOption = 'void' | 'wrap' | 'extend' | 'mirror'
 type TileDirection = 'n' | 's' | 'e' | 'w'

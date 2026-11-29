@@ -33,7 +33,11 @@
     hidden colour count as "equal". With `alphaAware`, colours are compared
     premultiplied and the alpha difference is part of the distance.
   - ScaleFX only scales by 3. A scale of 9 runs it twice (like ScaleFX-9).
+    4x and 6x are made by reducing the 9x result (see resample.ts):
+    'sharp' keeps the original palette, 'smooth' anti-aliases the edges.
 */
+
+import { type DownscaleMode, downscale } from './resample'
 
 export interface ScaleFXOptions {
   /** SFX_CLR — colour threshold, 0.01..1 (shader default 0.5) */
@@ -44,9 +48,11 @@ export interface ScaleFXOptions {
   filterCorners?: boolean
   /** take alpha into account in the colour metric (not in the shader) */
   alphaAware?: boolean
+  /** for 4x / 6x: how the 9x result is reduced (not in the shader) */
+  downscale?: DownscaleMode
 }
 
-export const SCALEFX_FACTORS = [3, 9] as const
+export const SCALEFX_FACTORS = [3, 4, 6, 9] as const
 
 // --- pass 0: colour metric -------------------------------------------------
 
@@ -353,19 +359,29 @@ export function scalefx3Raw(src: Uint8ClampedArray | Uint8Array, w: number, h: n
   return pass4(src, tags, w, h)
 }
 
-/** Scale an image with ScaleFX. scaleFactor must be 3 or 9. */
+/** Scale an image with ScaleFX. scaleFactor must be 3, 4, 6 or 9. */
 export function scalefx(imageData: ImageData, scaleFactor: number, options: ScaleFXOptions = {}): ImageData {
-  if (scaleFactor !== 3 && scaleFactor !== 9)
-    throw new Error(`ScaleFX only supports 3x or 9x (got ${scaleFactor}x)`)
+  scaleFactor = Number(scaleFactor)
+  if (!(SCALEFX_FACTORS as readonly number[]).includes(scaleFactor))
+    throw new Error(`ScaleFX only supports ${SCALEFX_FACTORS.join('x, ')}x (got ${scaleFactor}x)`)
 
+  const srcWidth = imageData.width
+  const srcHeight = imageData.height
   let { width, height } = imageData
   let data = scalefx3Raw(imageData.data, width, height, options)
   width *= 3
   height *= 3
-  if (scaleFactor === 9) {
+  if (scaleFactor !== 3) {
     data = scalefx3Raw(data, width, height, options)
     width *= 3
     height *= 3
+  }
+  if (scaleFactor === 4 || scaleFactor === 6) {
+    const outW = srcWidth * scaleFactor
+    const outH = srcHeight * scaleFactor
+    data = downscale(data, width, height, outW, outH, options.downscale ?? 'smooth')
+    width = outW
+    height = outH
   }
   return new ImageData(data, width, height)
 }

@@ -8,7 +8,7 @@ function updateValue(key, value) {
 
 const SCALES = {
   xbrz: [2, 3, 4, 5, 6],
-  scalefx: [3, 9], // ScaleFX is a 3x filter; 9x = applied twice
+  scalefx: [3, 4, 6, 9], // ScaleFX is a 3x filter; 9x = applied twice, 4x/6x = 9x reduced
 }
 const scales = computed(() => SCALES[props.options.algorithm] ?? SCALES.xbrz)
 
@@ -55,6 +55,17 @@ onMounted(() => updateValue('threads', Math.max(navigator.hardwareConcurrency - 
           <label :for="`auto${mode}`">{{ mode ? 'auto' : 'manual' }}</label>
         </div>
       </div>
+    </div>
+    <div v-if="$props.options.algorithm === 'scalefx' && [4, 6].includes(Number($props.options.scale))" class="col gap1">
+      <label for="downscale">4x / 6x edges</label>
+      <select id="downscale" :value="$props.options.downscale" @change="(e) => updateValue('downscale', e.target.value)">
+        <option value="smooth">
+          Smooth (anti-aliased)
+        </option>
+        <option value="sharp">
+          Sharp (original colours only)
+        </option>
+      </select>
     </div>
     <div v-if="$props.options.auto" class="col">
       <label>Threads {{ $props.options.threads }} / {{ maxThreads }}</label>

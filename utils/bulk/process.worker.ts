@@ -10,12 +10,12 @@ initXBRZ().then(() => {
 
 globalThis.onmessage = async (event) => {
   const { input, args } = event.data
-  const [scaleFactor, algorithm] = args
+  const [scaleFactor, algorithm, downscale] = args
 
   // process img
   let imageData
   try {
-    imageData = await processAuto(input, scaleFactor, algorithm)
+    imageData = await processAuto(input, scaleFactor, algorithm, downscale)
   }
   catch (error) {
     workerError(error, `While processing "${input.name}"`, ' - skipping image')

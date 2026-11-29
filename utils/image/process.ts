@@ -25,14 +25,14 @@ function getSettings(fileName: string): ProcessSettings {
   return settings
 }
 
-export function processAuto(image: Image, scaleFactor: number, algorithm: ScaleAlgorithm = 'xbrz', settings?: ProcessSettings) {
+export function processAuto(image: Image, scaleFactor: number, algorithm: ScaleAlgorithm = 'xbrz', downscale: DownscaleMode = 'smooth', settings?: ProcessSettings) {
   if (image.name === 'pack.png')
     return packPng(image.data)
 
   if (settings === undefined)
     settings = getSettings(image.name)
 
-  return process(image.data, scaleFactor, settings, algorithm)
+  return process(image.data, scaleFactor, settings, algorithm, downscale)
 }
 
 // how many source pixels around a pixel each algorithm looks at
@@ -42,7 +42,7 @@ const PADDING: Record<ScaleAlgorithm, (scaleFactor: number) => number> = {
   scalefx: () => 8,
 }
 
-export async function process(imageData: ImageData, scaleFactor: number, settings: ProcessSettings, algorithm: ScaleAlgorithm = 'xbrz') {
+export async function process(imageData: ImageData, scaleFactor: number, settings: ProcessSettings, algorithm: ScaleAlgorithm = 'xbrz', downscale: DownscaleMode = 'smooth') {
   scaleFactor = Number(scaleFactor)
   if (settings.skip)
     return imageData
@@ -56,7 +56,7 @@ export async function process(imageData: ImageData, scaleFactor: number, setting
   let processImageData: ImageData = tile(imageData, settings.tile, tileDistance)
 
   processImageData = algorithm === 'scalefx'
-    ? scalefx(processImageData, scaleFactor)
+    ? scalefx(processImageData, scaleFactor, { downscale })
     : await xbrz(processImageData, scaleFactor)
 
   processImageData = crop(processImageData, tileDistance * scaleFactor)

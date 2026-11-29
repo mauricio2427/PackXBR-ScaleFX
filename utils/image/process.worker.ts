@@ -7,9 +7,9 @@ globalThis.onmessage = async (event) => {
   if (event.data.init)
     return await initXBRZ()
 
-  const [imageData, scaleFactor, settings, algorithm] = event.data
+  const [imageData, scaleFactor, settings, algorithm, downscale] = event.data
   try {
-    const procData = await process(imageData, scaleFactor, settings, algorithm)
+    const procData = await process(imageData, scaleFactor, settings, algorithm, downscale)
 
     // Send the results back to the main thread
     globalThis.postMessage(procData)

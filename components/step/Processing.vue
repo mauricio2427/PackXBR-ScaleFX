@@ -61,7 +61,7 @@ async function processImages() {
   // (if auto) process all images
   if (props.options.auto) {
     console.time('Process')
-    processedImages.value = (await bulkOperation(toRaw(images.value), ProcessWorker, props.options.threads, iterProgress, props.options.scale, props.options.algorithm)) as Image[]
+    processedImages.value = (await bulkOperation(toRaw(images.value), ProcessWorker, props.options.threads, iterProgress, props.options.scale, props.options.algorithm, props.options.downscale)) as Image[]
     console.timeEnd('Process')
 
     // move to next step
@@ -114,7 +114,7 @@ async function optimizeImages() {
 
 async function saveResult() {
   const files = [...nonImages.value, ...optimizedImages.value]
-  const outputName = `${props.options.outputName}-${props.options.scale}x${props.options.algorithm === 'scalefx' ? 'SFX' : 'BR'}`
+  const outputName = `${props.options.outputName}-${props.options.scale}x${props.options.algorithm === 'scalefx' ? 'SFX' : 'BR'}${props.options.algorithm === 'scalefx' && [4, 6].includes(Number(props.options.scale)) ? `-${props.options.downscale}` : ''}`
 
   if (files.length > 1) {
     // update display
@@ -158,6 +158,7 @@ onMounted(loadFiles)
     :image="images[progress]"
     :scale-factor="options.scale"
     :algorithm="options.algorithm"
+    :downscale="options.downscale"
     :prev="manualPrev"
     :next="manualNext"
     :progress="progress"
