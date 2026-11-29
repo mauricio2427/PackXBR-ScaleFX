@@ -1,8 +1,11 @@
 import { createOffscreenContext } from './canvas'
+
+// VanillaXBR's X, bundled so no network is needed
 import { containsTranslucent, crop, cullTranslucent, relayer } from './miscProcess'
 import { tile } from './tile'
 import { xbrz } from './xbrz'
 import { scalefx } from './scalefx'
+import badgeUrl from '~/assets/badge.png?inline'
 import { type GlyphGrid, type PackContext, assetKey, glyphTooBig, restoreMarkers } from '~/utils/pack/coreShaders'
 
 /** per-image data from the core shader analysis (see utils/pack/coreShaders.ts) */
@@ -101,7 +104,8 @@ const PACK_PNG_SETTINGS: ProcessSettings = {
 
 /**
  * pack.png: upscale with the same algorithm and factor as the rest of the pack,
- * then add the PackXBR badge (bottom right, same proportions as on a 128x128 icon).
+ * then add the badge (VanillaXBR's X, bottom right, same proportions as the old
+ * PackXBR badge on a 128x128 icon).
  * Icons are often pixel art already enlarged with nearest neighbour (e.g. 128px art
  * saved at 512px); that enlargement is undone first so the algorithm sees real pixels.
  */
@@ -111,7 +115,7 @@ async function packPng(imageData: ImageData, scaleFactor: number, algorithm: Sca
   try {
     await addBadge(scaled)
   }
-  catch {} // no network: keep the icon without the badge
+  catch {} // badge couldn't be drawn: keep the icon without it
   return scaled
 }
 
@@ -161,17 +165,13 @@ export function undoNearestUpscale(imageData: ImageData): ImageData {
   return new ImageData(out, w, h)
 }
 
-/** draw the PackXBR badge on top, without a canvas round trip of the icon itself */
+/** draw the badge (VanillaXBR's X) on top, without a canvas round trip of the icon itself */
 async function addBadge(target: ImageData) {
   // on a 128x128 icon the badge is 56px at (72, 68)
   const size = Math.max(1, Math.round(target.width * 56 / 128))
   const x0 = Math.round(target.width * 72 / 128)
   const y0 = Math.round(target.height * 68 / 128)
-  let request = 16
-  while (request < size && request < 4096)
-    request *= 2
-  const bitmap = await fetch(`https://cdn.discordapp.com/emojis/1267226522633109504.png?size=${request}`)
-    .then(r => r.blob()).then(createImageBitmap)
+  const bitmap = await fetch(badgeUrl).then(r => r.blob()).then(createImageBitmap)
 
   const ctx = createOffscreenContext(size, size)
   ctx.imageSmoothingEnabled = true
