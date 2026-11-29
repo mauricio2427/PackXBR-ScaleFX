@@ -1,3 +1,5 @@
+import { fileURLToPath } from 'node:url'
+
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
   devtools: { enabled: true },
@@ -6,6 +8,14 @@ export default defineNuxtConfig({
   vite: {
     css: { preprocessorOptions: { scss: { silenceDeprecations: ['mixed-decls'] } } },
     worker: { format: 'es' },
+    // fast-png -> fflate: worker builds pick fflate's Node build otherwise
+    resolve: { alias: [{ find: /^fflate$/, replacement: fileURLToPath(new URL('./node_modules/fflate/esm/browser.js', import.meta.url)) }] },
+    // pre-bundling @jsquash breaks the paths to its .wasm files in `nuxt dev`
+    // (the PNG codecs then fail to load) and makes Vite reload mid-run
+    optimizeDeps: {
+      exclude: ['@jsquash/png', '@jsquash/oxipng'],
+      include: ['fast-png', 'jszip', 'p-limit', 'viewerjs'],
+    },
   },
 
   app: {

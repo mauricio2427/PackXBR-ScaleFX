@@ -13,6 +13,7 @@
   "dependencies": {
     "@jsquash/oxipng": "^2.3.0",
     "@jsquash/png": "3.0.0",
+    "fast-png": "^8.0.0",
     "jszip": "^3.10.1",
     "p-limit": "^4.0.0",
     "sass": "^1.84.0",

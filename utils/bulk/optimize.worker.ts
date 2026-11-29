@@ -13,7 +13,10 @@ Promise.all([initOxiPNG(), initEncode()]).then(() => {
 
 // on message, process data
 globalThis.onmessage = async (event) => {
-  const { input } = event.data
+  const { input, args } = event.data
+  // oxipng's alpha optimisation rewrites the colour of transparent pixels,
+  // which core shaders may read (e.g. `color == vec4(0)`)
+  const keepAlphaColours = Boolean(args?.[0])
 
   // encode to png
   let encoded
@@ -29,7 +32,7 @@ globalThis.onmessage = async (event) => {
   // optimize with oxi
   let optimized
   try {
-    optimized = await optimize(encoded, { optimiseAlpha: true })
+    optimized = await optimize(encoded, { optimiseAlpha: !keepAlphaColours })
   }
   catch (error) {
     workerError(error, `While optimizing "${input.name}"`, ' - skipping optimization step')

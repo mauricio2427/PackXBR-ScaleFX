@@ -114,7 +114,7 @@ async function optimizeImages() {
     // optimize images
     stage.value = 'Optimizing'
     console.time('Optimize')
-    results = await bulkOperation(toRaw(processedImages.value), OptimizeWorker, props.options.threads, iterProgress)
+    results = await bulkOperation(toRaw(processedImages.value), OptimizeWorker, props.options.threads, iterProgress, packAnalysis.value !== null)
     console.timeEnd('Optimize')
   }
   else {
